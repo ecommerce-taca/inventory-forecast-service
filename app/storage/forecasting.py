@@ -53,5 +53,9 @@ async def generate(db, config, now, loader, threshold=60):
           ON DUPLICATE KEY UPDATE horizon_day=VALUES(horizon_day),pred_p50=VALUES(pred_p50),
           pred_p90=VALUES(pred_p90),model_used=VALUES(model_used),model_version=VALUES(model_version),
           generated_at=VALUES(generated_at)""", **params)
+        await execute(db, """INSERT IGNORE INTO forecast_snapshots
+          (sku_id,shop_id,forecast_date,generated_at,pred_p50,pred_p90,model_version)
+          VALUES (:sku,:shop,:day,:now,:p50,:p90,:version)""",
+          sku=sku,shop=shop,day=row["date"],now=now,p50=row["pred_p50"],p90=row["pred_p90"],version=version or "baseline")
     return await refresh_from_forecast(db,sku,now,threshold)
 

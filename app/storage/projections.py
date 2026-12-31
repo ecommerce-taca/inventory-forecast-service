@@ -47,6 +47,8 @@ async def apply_event(db, event: Event, topic: str):
         await execute(db, """UPDATE sku_replenishment_configs SET current_available=:qty,
           source_version=:version,stock_as_of=:stamp WHERE sku_id=:sku""",
           qty=qty, version=version, stamp=event.occurred_at, sku=sku)
+        await execute(db, """INSERT IGNORE INTO stock_observations (sku_id,observed_at,available_qty)
+          VALUES (:sku,:stamp,:qty)""", sku=sku,stamp=event.occurred_at,qty=qty)
         # Re-evaluate the last computed forecast after every stock update.
         from app.storage.replenishment import refresh_from_forecast
         await refresh_from_forecast(db, sku, event.occurred_at)

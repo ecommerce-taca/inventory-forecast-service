@@ -5,6 +5,7 @@ from app.clock import ClockProvider
 from app.storage.clients import Clients
 from app.api.health import router as health_router
 from app.api.seller_forecast import router as seller_router
+from app.api.admin_models import router as admin_router
 from app.engine.predictor import ModelLoader
 from fastapi import Request, HTTPException
 from fastapi.responses import JSONResponse
@@ -25,6 +26,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Inventory Forecast Service", lifespan=lifespan)
 app.include_router(health_router)
 app.include_router(seller_router)
+app.include_router(admin_router)
 
 @app.middleware("http")
 async def request_identity(request: Request, call_next):
