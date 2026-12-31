@@ -8,3 +8,5 @@ htmlcov/
 .local-reports/
 *.onnx
 
+
+*.egg-info/
