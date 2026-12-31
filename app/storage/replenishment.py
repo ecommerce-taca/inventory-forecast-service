@@ -1,5 +1,4 @@
 from dataclasses import asdict
-from datetime import date, timedelta
 from uuid import uuid4
 from app.storage.projections import execute, add_outbox
 from app.engine.optimizer import optimize

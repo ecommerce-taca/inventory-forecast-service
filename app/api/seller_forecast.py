@@ -1,11 +1,9 @@
 from dataclasses import asdict
-from uuid import uuid4
-from fastapi import APIRouter, Depends, Query, Request, HTTPException
+from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel, Field
 from app.api.deps import seller_scope, failure
 from app.storage.projections import execute
 from app.storage.forecasting import generate
-from app.storage.replenishment import refresh_from_forecast
 
 router = APIRouter(prefix="/api/v1/inventory-forecast")
 

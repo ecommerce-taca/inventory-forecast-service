@@ -1,6 +1,5 @@
 import asyncio
 import json
-from uuid import uuid4
 from aiokafka import AIOKafkaProducer
 from app.config import get_settings
 from app.clock import ClockProvider

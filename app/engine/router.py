@@ -1,5 +1,4 @@
 from datetime import date, timedelta
-from statistics import median
 from app.engine.features import correct_stockouts, feature_vector
 
 def route(history: list[dict], model_available: bool = True) -> str:

@@ -1,5 +1,4 @@
 import json
-from datetime import timedelta
 from sqlalchemy import text
 from app.workers.events import Event, InvalidEvent, required, nonnegative
 
@@ -56,6 +55,8 @@ async def apply_event(db, event: Event, topic: str):
         order = required(p.get("order_id"), "order_id")
         shop = required(p.get("shop_id"), "shop_id")
         items = p.get("items")
+        if event.type == "order.confirmed" and not items:
+            return []
         if not isinstance(items, list) or not items:
             raise InvalidEvent("order items required for demand")
         hour = event.occurred_at.replace(minute=0, second=0, microsecond=0)

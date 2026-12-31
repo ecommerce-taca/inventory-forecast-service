@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import date
 from statistics import mean, pstdev
 
 FEATURES = ("lag_1d", "lag_7d", "lag_14d", "lag_28d", "rolling_mean_7d",

@@ -9,6 +9,7 @@ from app.api.admin_models import router as admin_router
 from app.engine.predictor import ModelLoader
 from fastapi import Request, HTTPException
 from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
 from uuid import uuid4
 
 @asynccontextmanager
@@ -27,6 +28,9 @@ app = FastAPI(title="Inventory Forecast Service", lifespan=lifespan)
 app.include_router(health_router)
 app.include_router(seller_router)
 app.include_router(admin_router)
+if get_settings().simulator_enabled():
+    from app.api.dev_simulator import router as dev_router
+    app.include_router(dev_router)
 
 @app.middleware("http")
 async def request_identity(request: Request, call_next):
@@ -39,4 +43,9 @@ async def request_identity(request: Request, call_next):
 async def http_error(request: Request, exc: HTTPException):
     detail = exc.detail if isinstance(exc.detail, dict) else {"code":"FORECAST_INTERNAL_ERROR","message":str(exc.detail)}
     return JSONResponse({"error":{**detail,"details":{},"trace_id":request.state.request_id}}, status_code=exc.status_code)
+
+@app.exception_handler(RequestValidationError)
+async def validation_error(request: Request, exc: RequestValidationError):
+    return JSONResponse({"error":{"code":"FORECAST_INVALID_CONFIG","message":"Invalid request",
+        "details":{},"trace_id":request.state.request_id}}, status_code=400)
 

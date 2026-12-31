@@ -1,7 +1,6 @@
 import asyncio
 import logging
 from datetime import timedelta
-from io import BytesIO
 from uuid import uuid4
 import boto3
 import numpy as np
@@ -23,7 +22,7 @@ def training_rows(rows):
     for series in grouped.values():
         series.sort(key=lambda r:r["demand_date"])
         for i in range(28,len(series)):
-            prefix=series[:i]
+            prefix=series[max(0,i-35):i]
             vals=correct_stockouts(prefix)
             ratios=[float(r["in_stock_ratio"]) for r in prefix]
             row=series[i]
