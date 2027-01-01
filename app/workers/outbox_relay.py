@@ -24,6 +24,7 @@ async def relay_once(clients, producer, clock):
                 headers=[("event_id", row["event_id"].encode()), ("event_type", row["event_type"].encode())])
             await execute(db, "UPDATE outbox_events SET status='PUBLISHED',published_at=:now WHERE event_id=:id",
                           now=now, id=row["event_id"])
+    return len(rows)
 
 async def run():
     settings = get_settings()

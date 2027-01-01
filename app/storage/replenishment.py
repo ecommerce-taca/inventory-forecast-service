@@ -8,15 +8,18 @@ async def save_alert(db, sku, shop, metrics, available, now):
         await execute(db, """UPDATE replenishment_alerts SET status='RESOLVED',updated_at=:now
           WHERE sku_id=:sku AND status='OPEN'""", sku=sku, now=now)
         return
-    existing = (await execute(db, """SELECT alert_id FROM replenishment_alerts
-      WHERE sku_id=:sku AND status='OPEN' ORDER BY created_at DESC LIMIT 1""", sku=sku)).scalar_one_or_none()
+    existing = (await execute(db, """SELECT alert_id,risk_level FROM replenishment_alerts
+      WHERE sku_id=:sku AND status='OPEN' ORDER BY created_at DESC LIMIT 1""", sku=sku)).mappings().first()
     if existing:
         await execute(db, """UPDATE replenishment_alerts SET risk_level=:risk,current_available=:available,
           days_of_supply=:dos,safety_stock=:ss,reorder_point=:rop,suggested_order_qty=:qty,
           reason_text=:reason,updated_at=:now WHERE alert_id=:id""",
           risk=metrics.risk_level, available=available, dos=metrics.days_of_supply,
           ss=metrics.safety_stock, rop=metrics.reorder_point, qty=metrics.suggested_order_qty,
-          reason=metrics.reason_text, now=now, id=existing)
+          reason=metrics.reason_text, now=now, id=existing["alert_id"])
+        if existing["risk_level"] != metrics.risk_level:
+            await add_outbox(db, str(uuid4()), sku, {"alert_id":existing["alert_id"],
+              "shop_id":shop,"sku_id":sku, **asdict(metrics)}, now)
         return
     alert_id = str(uuid4())
     await execute(db, """INSERT INTO replenishment_alerts

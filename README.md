@@ -56,3 +56,14 @@ theo chức năng và có báo cáo cục bộ trong `.local-reports/`.
 - Chạy kiểm thử end-to-end với Kafka, MySQL, Redis, MinIO và Gateway trước
   khi phát hành. Cần kiểm tra cách ly shop, replay event và rollback mô hình.
 
+## E2E cục bộ
+
+Sau khi cài dependencies vào `.venv`, chạy `./scripts/run_e2e.ps1` trên
+Windows với Docker Desktop. Script tạo Compose project riêng, dùng cổng
+loopback ngẫu nhiên và dọn container sau khi kết thúc.
+
+Bài kiểm tra dùng Kafka, MySQL, Redis và MinIO thật cùng HTTP API trên
+localhost. Dữ liệu lịch sử được tạo từ fixture. Header danh tính được mô phỏng
+để kiểm tra cách ly gian hàng. Gateway, Notification và trình duyệt cần một
+lần nghiệm thu tích hợp riêng.
+

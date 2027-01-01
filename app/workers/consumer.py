@@ -56,9 +56,9 @@ async def run():
     consumer = AIOKafkaConsumer(*TOPICS, bootstrap_servers=settings.kafka_brokers,
        group_id="inventory-forecast-v1", enable_auto_commit=False, auto_offset_reset="earliest")
     producer = AIOKafkaProducer(bootstrap_servers=settings.kafka_brokers)
-    await producer.start()
-    await consumer.start()
     try:
+        await producer.start()
+        await consumer.start()
         async for msg in consumer:
             error = None
             for attempt in range(3):
