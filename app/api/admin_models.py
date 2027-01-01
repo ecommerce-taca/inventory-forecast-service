@@ -2,8 +2,19 @@ from fastapi import APIRouter, Depends, Request
 from app.api.deps import admin_scope, failure
 from app.api.seller_forecast import envelope
 from app.storage.projections import execute
+from datetime import timedelta
 
 router=APIRouter(prefix="/api/v1/admin/inventory-forecast",dependencies=[Depends(admin_scope)])
+
+@router.get("/accuracy")
+async def accuracy(request: Request):
+    start=request.app.state.clock.now().date()-timedelta(days=30)
+    async with request.app.state.clients.sessions() as db:
+        row=(await execute(db, """SELECT SUM(wape*total_actual_qty)/NULLIF(SUM(total_actual_qty),0) AS wape,
+          AVG(coverage_p90_rate) AS coverage,COUNT(*) AS samples
+          FROM forecast_accuracy_daily WHERE eval_date>=:start""",start=start)).mappings().one()
+    return envelope(request,{"wape":float(row["wape"]) if row["wape"] is not None else None,
+      "p90_coverage_rate":float(row["coverage"]) if row["samples"] else None})
 
 @router.get("/models")
 async def models(request: Request):

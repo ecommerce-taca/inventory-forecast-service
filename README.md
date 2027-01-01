@@ -38,3 +38,21 @@ Endpoint không được đăng ký ở production hoặc staging.
 Các nhánh triển khai được xếp nối tiếp theo thứ tự roadmap. Mỗi nhánh có tên
 theo chức năng và có báo cáo cục bộ trong `.local-reports/`.
 
+## Tích hợp theo roadmap
+
+- Inventory đã phát snapshot qua outbox trên `inventory.events.v1`. Giữ
+  `INVENTORY_OUTBOX_ENABLED=true`. Contract test kiểm tra các trường SKU,
+  shop, số lượng, phiên bản và thời điểm.
+- Notification đăng ký topic cảnh báo và topic `shop.events.v1`. Consumer
+  riêng đọc lại `shop.created` để ánh xạ shop sang owner. Chạy migration
+  `1750000000012` trước khi khởi động. Nếu Kafka đã hết thời gian lưu
+  sự kiện tạo shop, cần khôi phục projection owner từ dữ liệu Auth đáng tin cậy
+  trước khi phát cảnh báo. Cảnh báo hiện được gửi qua IN_APP cho owner.
+- Seller mở trang `/seller/inventory-forecast`, Admin mở
+  `/admin/forecast-models`. API đi qua client chung và Gateway.
+- Kong chưa có repository trong workspace. Bộ ghép cấu hình nằm ở
+  `deploy/kong/`. Áp dụng trong pipeline của Gateway sau khi kiểm tra
+  schema plugin và các ca xác thực. Không mở route dev.
+- Chạy kiểm thử end-to-end với Kafka, MySQL, Redis, MinIO và Gateway trước
+  khi phát hành. Cần kiểm tra cách ly shop, replay event và rollback mô hình.
+

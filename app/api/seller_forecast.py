@@ -85,7 +85,7 @@ async def sku_detail(sku_id: str, request: Request, horizon: int=14, shop=Depend
                      c["review_period_days"],c["moq"],request.app.state.settings.overstock_dos_threshold)) if len(full)>=needed else None
     return envelope(request,{"sku_id":sku_id,"shop_id":shop,"model_used":forecasts[0]["model_used"] if forecasts else None,
       "current_available":c["current_available"],"on_order_qty":c["on_order_qty"],"metrics":metrics,
-      "config":{k:c[k] for k in ("lead_time_days","review_period_days","moq","planned_promo_dates_json")},
+      "config":{k:c[k] for k in ("lead_time_days","review_period_days","moq","planned_promo_dates_json","planned_discount_pct")},
       "history_30d":list(reversed([dict(r) for r in history])),
       "forecast":[{k:r[k] for k in ("date","pred_p50","pred_p90")} for r in forecasts],
       "reason_text":metrics["reason_text"] if metrics else None})
